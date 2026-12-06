@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>随墨录 · A股市场温度计（2026-12-04）</title>
+<meta name="description" content="随墨录 DATA LAB 每日自动更新：全市场技术面宽度 × 宽基ETF异常申赎稳健Z-score" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; border-radius: 0 !important; }
+  body {
+    background: #F4F5F7; color: #111215;
+    font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', sans-serif;
+    line-height: 1.55; padding: 16px 12px 48px 12px;
+  }
+  .mono { font-family: 'SF Mono', Menlo, Consolas, monospace; }
+  .wrap { max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+
+  /* 顶栏 */
+  .topbar {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    border-bottom: 3px solid #111215; padding-bottom: 12px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 900; }
+  .pill { background: #111215; color: #F4F5F7; font-size: 12px; padding: 4px 8px; font-weight: 800; }
+  .meta { font-size: 13px; font-weight: 700; color: #4A505C; }
+
+  /* Hero */
+  .hero {
+    display: flex; justify-content: space-between; align-items: stretch; flex-wrap: wrap; gap: 14px;
+  }
+  .hero h1 { font-size: clamp(28px, 5vw, 44px); font-weight: 900; line-height: 1.1; }
+  .hero-sub { font-size: 14px; color: #4A505C; margin-top: 6px; font-weight: 600; }
+  .stamp {
+    background: #FF4D00; color: #FFF; border: 3px solid #111215;
+    padding: 10px 18px; display: flex; flex-direction: column; justify-content: center;
+  }
+  .stamp-c { font-size: 11px; letter-spacing: 1.5px; opacity: 0.9; font-weight: 700; }
+  .stamp-z { font-size: 24px; font-weight: 900; }
+
+  /* KPI Grid */
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  @media (max-width: 720px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+  .kpi { border: 2.5px solid #111215; background: #FFF; padding: 12px 14px; }
+  .kpi.dark { background: #111215; color: #F4F5F7; }
+  .kl { font-size: 12px; font-weight: 700; color: #525866; }
+  .kpi.dark .kl { color: #A6AEBC; }
+  .kv { font-size: clamp(24px, 4vw, 34px); font-weight: 900; margin: 4px 0; }
+  .ks { font-size: 12px; color: #4A505C; font-weight: 600; }
+  .kpi.dark .ks { color: #D0D4DC; }
+
+  /* Verdict */
+  .verdict { border: 2.5px solid #111215; border-left: 10px solid #FF4D00; background: #FFF; padding: 14px 16px; }
+  .vt { font-size: 16px; font-weight: 900; margin-bottom: 4px; }
+  .vb { font-size: 14px; color: #22252A; }
+
+  /* Panel */
+  .panel { border: 2.5px solid #111215; background: #FFF; }
+  .phd {
+    background: #111215; color: #F4F5F7; padding: 9px 14px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+    font-size: 13.5px; font-weight: 800;
+  }
+  .pbd { padding: 12px; overflow-x: auto; }
+  .svg-wrap svg { width: 100%; height: auto; display: block; }
+
+  /* Table */
+  table { width: 100%; border-collapse: collapse; min-width: 580px; font-size: 13.5px; }
+  th { text-align: left; padding: 8px 6px; border-bottom: 2px solid #111215; font-size: 12px; color: #4A505C; }
+  td { padding: 10px 6px; border-bottom: 1px solid #E2E5EC; vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  .td-idx { white-space: nowrap; }
+  .sub-aum { display: block; font-size: 11px; color: #6B7280; }
+  .td-bar { width: 28%; }
+  .bar-wrap { position: relative; height: 18px; background: #E7E9EE; border: 1.5px solid #111215; }
+  .zero { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: #111215; }
+  .bar { position: absolute; top: 2px; bottom: 2px; }
+  .td-z { text-align: center; }
+  .z-pill { display: inline-block; padding: 3px 7px; border: 1.5px solid #111215; font-weight: 800; font-size: 12.5px; }
+  .num { text-align: right; font-weight: 700; white-space: nowrap; }
+  .pos { color: #006B54; } .neg { color: #D92B04; }
+  .td-st { text-align: right; font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+
+  /* Card Preview & Actions */
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn {
+    display: inline-block; text-decoration: none; font-weight: 800; font-size: 14px;
+    padding: 10px 16px; border: 2.5px solid #111215; background: #111215; color: #FFF;
+  }
+  .btn.sec { background: #FFF; color: #111215; }
+  .card-preview img { width: 100%; max-width: 560px; display: block; margin: 0 auto; border: 2.5px solid #111215; }
+
+  /* Archive */
+  .arch-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
+  .arch-chip {
+    text-decoration: none; color: #111215; background: #F4F5F7; border: 1.5px solid #111215;
+    padding: 5px 10px; font-size: 12px; font-weight: 700;
+  }
+  .arch-chip:hover { background: #111215; color: #FFF; }
+
+  .footer {
+    border-top: 2px solid #111215; padding-top: 14px; font-size: 12px; color: #525866;
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand"><span>随墨录</span><span class="pill mono">DATA LAB // 01</span></div>
+    <div class="meta mono">AUTO-UPDATED · AS OF 2026-12-04</div>
+  </div>
+
+  <div class="hero">
+    <div>
+      <h1>A股市场温度计</h1>
+      <div class="hero-sub">全市场 5,576 只 A 股技术宽度 × 上交所 7 大宽基旗舰 ETF 异常申赎（60日稳健 Z-score）</div>
+    </div>
+    <div class="stamp">
+      <div class="stamp-c mono">STATUS // FREEZE</div>
+      <div class="stamp-z">冰点极冷区</div>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi">
+      <div class="kl mono">MA60 站上占比</div>
+      <div class="kv mono" style="color:#FF4D00;">13.78%</div>
+      <div class="ks">2年分位 4.8% · 日变 -4.79pp</div>
+    </div>
+    <div class="kpi">
+      <div class="kl mono">MA20 站上占比</div>
+      <div class="kv mono">24.96%</div>
+      <div class="ks">2年分位 19.5% · 上涨 8.2%</div>
+    </div>
+    <div class="kpi">
+      <div class="kl mono">MA250 站上占比</div>
+      <div class="kv mono">10.30%</div>
+      <div class="ks">2年分位 2.3%</div>
+    </div>
+    <div class="kpi dark">
+      <div class="kl mono">7大宽基ETF净申赎</div>
+      <div class="kv mono" style="color:#FF4D00;">+208.0亿</div>
+      <div class="ks">Z值 +2.21σ · 3日 +220.9亿</div>
+    </div>
+  </div>
+
+  <div class="verdict">
+    <div class="vt">■ 白盒诊断：冰点极冷 × 沪深300逆势脉冲</div>
+    <div class="vb">全市场 MA60 宽度仅 13.78%（冰点极冷区，警惕地板恐慌割肉）；同日 沪深300 触发 3σ 级异常净申购，但中证1000同步净流出（结构撕裂）。须盯紧未来 2–3 日资金是否持续净流入，排除单日做市/套利脉冲。</div>
+  </div>
+
+  <div class="panel">
+    <div class="phd"><span>A // 全市场技术面宽度 60 日轨迹（&lt;15% 冰点防割肉 · &gt;80% 过热防踩踏）</span><span class="mono">MA60 / MA20 / MA250</span></div>
+    <div class="pbd svg-wrap">
+    <svg width="860" height="280" viewBox="0 0 860 280" xmlns="http://www.w3.org/2000/svg">
+      <!-- 背景区 -->
+      <rect x="54" y="24" width="776" height="222" fill="#ECEEF2" />
+      <!-- 80% 过热带 -->
+      <rect x="54" y="24.0" width="776" height="44.4" fill="#D92B04" fill-opacity="0.09" />
+      <!-- 15% 冰点带 -->
+      <rect x="54" y="212.7" width="776" height="33.3" fill="#FF4D00" fill-opacity="0.13" />
+
+      <!-- 水平参考线 -->
+      <line x1="54" y1="68.4" x2="830" y2="68.4" stroke="#D92B04" stroke-width="1.2" stroke-dasharray="4 4"/>
+      <line x1="54" y1="135.0" x2="830" y2="135.0" stroke="#B8BEC9" stroke-width="1" stroke-dasharray="3 3"/>
+      <line x1="54" y1="212.7" x2="830" y2="212.7" stroke="#FF4D00" stroke-width="1.5" stroke-dasharray="5 3"/>
+
+      <!-- Y轴标签 -->
+      <text x="46" y="28.0" text-anchor="end" font-family="SF Mono, Menlo, monospace" font-size="11" fill="#4A505C">100%</text>
+      <text x="46" y="72.4" text-anchor="end" font-family="SF Mono, Menlo, monospace" font-size="11" font-weight="700" fill="#D92B04">80%</text>
+      <text x="46" y="139.0" text-anchor="end" font-family="SF Mono, Menlo, monospace" font-size="11" fill="#4A505C">50%</text>
+      <text x="46" y="216.7" text-anchor="end" font-family="SF Mono, Menlo, monospace" font-size="11" font-weight="700" fill="#FF4D00">15%</text>
+      <text x="46" y="250.0" text-anchor="end" font-family="SF Mono, Menlo, monospace" font-size="11" fill="#4A505C">0%</text>
+
+      <!-- 区域文字标记 -->
+      <text x="62" y="62.4" font-family="PingFang SC, sans-serif" font-size="11" font-weight="700" fill="#D92B04">过热警戒区 (&gt;80%)</text>
+      <text x="62" y="240.0" font-family="PingFang SC, sans-serif" font-size="11" font-weight="700" fill="#FF4D00">冰点极冷区 (&lt;15%)</text>
+
+      <!-- 曲线 -->
+      <polygon points="54.0,246.0 54.0,118.3 67.2,115.5 80.3,109.8 93.5,114.4 106.6,124.8 119.8,146.2 132.9,139.0 146.1,160.4 159.2,146.0 172.4,143.9 185.5,131.0 198.7,108.9 211.8,107.7 225.0,113.6 238.1,127.1 251.3,147.7 264.4,138.8 277.6,136.4 290.7,146.9 303.9,139.0 317.1,153.0 330.2,150.7 343.4,167.5 356.5,195.8 369.7,189.5 382.8,196.4 396.0,190.9 409.1,194.5 422.3,211.3 435.4,201.2 448.6,198.7 461.7,212.9 474.9,203.8 488.0,214.2 501.2,220.6 514.3,211.3 527.5,209.9 540.6,203.1 553.8,192.9 566.9,199.8 580.1,198.8 593.3,191.9 606.4,188.4 619.6,196.4 632.7,204.4 645.9,208.8 659.0,214.5 672.2,219.4 685.3,224.3 698.5,229.5 711.6,225.0 724.8,224.0 737.9,228.9 751.1,228.9 764.2,218.2 777.4,206.3 790.5,210.9 803.7,205.9 816.8,204.8 830.0,215.4 830.0,246.0" fill="#111215" fill-opacity="0.06"/>
+      <polyline points="54.0,189.5 67.2,185.2 80.3,183.1 93.5,182.8 106.6,187.7 119.8,194.7 132.9,194.2 146.1,197.6 159.2,193.1 172.4,192.8 185.5,188.7 198.7,183.3 211.8,182.7 225.0,182.9 238.1,187.5 251.3,194.4 264.4,192.5 277.6,192.1 290.7,195.3 303.9,194.5 317.1,201.5 330.2,199.8 343.4,203.7 356.5,212.2 369.7,212.1 382.8,212.2 396.0,210.6 409.1,210.3 422.3,217.6 435.4,213.7 448.6,215.0 461.7,220.0 474.9,216.5 488.0,221.9 501.2,225.4 514.3,221.4 527.5,222.7 540.6,218.5 553.8,214.8 566.9,218.2 580.1,217.2 593.3,213.1 606.4,211.2 619.6,214.3 632.7,217.2 645.9,221.0 659.0,223.6 672.2,225.0 685.3,227.8 698.5,230.3 711.6,227.8 724.8,227.2 737.9,230.4 751.1,230.1 764.2,223.7 777.4,218.3 790.5,220.5 803.7,217.3 816.8,219.0 830.0,223.1" fill="none" stroke="#8C95A6" stroke-width="1.6" stroke-dasharray="3 3"/>
+      <polyline points="54.0,133.8 67.2,124.4 80.3,112.2 93.5,122.1 106.6,147.5 119.8,186.3 132.9,182.9 146.1,200.0 159.2,185.7 172.4,185.3 185.5,162.2 198.7,123.5 211.8,124.1 225.0,137.6 238.1,157.7 251.3,186.9 264.4,176.4 277.6,174.5 290.7,180.9 303.9,160.9 317.1,180.8 330.2,174.0 343.4,194.3 356.5,213.8 369.7,208.4 382.8,207.3 396.0,200.4 409.1,203.4 422.3,219.6 435.4,201.3 448.6,196.4 461.7,212.9 474.9,200.0 488.0,210.2 501.2,217.3 514.3,201.8 527.5,200.9 540.6,182.3 553.8,153.1 566.9,172.6 580.1,170.5 593.3,142.6 606.4,118.8 619.6,152.5 632.7,185.2 645.9,201.3 659.0,207.5 672.2,213.3 685.3,221.4 698.5,228.8 711.6,225.7 724.8,224.2 737.9,231.4 751.1,230.1 764.2,205.0 777.4,161.5 790.5,176.8 803.7,157.9 816.8,135.4 830.0,190.6" fill="none" stroke="#0047FF" stroke-width="2.2"/>
+      <polyline points="54.0,118.3 67.2,115.5 80.3,109.8 93.5,114.4 106.6,124.8 119.8,146.2 132.9,139.0 146.1,160.4 159.2,146.0 172.4,143.9 185.5,131.0 198.7,108.9 211.8,107.7 225.0,113.6 238.1,127.1 251.3,147.7 264.4,138.8 277.6,136.4 290.7,146.9 303.9,139.0 317.1,153.0 330.2,150.7 343.4,167.5 356.5,195.8 369.7,189.5 382.8,196.4 396.0,190.9 409.1,194.5 422.3,211.3 435.4,201.2 448.6,198.7 461.7,212.9 474.9,203.8 488.0,214.2 501.2,220.6 514.3,211.3 527.5,209.9 540.6,203.1 553.8,192.9 566.9,199.8 580.1,198.8 593.3,191.9 606.4,188.4 619.6,196.4 632.7,204.4 645.9,208.8 659.0,214.5 672.2,219.4 685.3,224.3 698.5,229.5 711.6,225.0 724.8,224.0 737.9,228.9 751.1,228.9 764.2,218.2 777.4,206.3 790.5,210.9 803.7,205.9 816.8,204.8 830.0,215.4" fill="none" stroke="#111215" stroke-width="3.2"/>
+
+      <!-- 端点 -->
+      <circle cx="830.0" cy="190.6" r="4.5" fill="#0047FF" stroke="#F4F5F7" stroke-width="1.5"/>
+      <circle cx="830.0" cy="215.4" r="5.5" fill="#FF4D00" stroke="#111215" stroke-width="2"/>
+
+      <!-- 外框 -->
+      <rect x="54" y="24" width="776" height="222" fill="none" stroke="#111215" stroke-width="2"/>
+      <line x1="54.0" y1="246.0" x2="54.0" y2="252.0" stroke="#111215" stroke-width="1.5"/><text x="54.0" y="268.0" text-anchor="middle" font-family="SF Mono, Menlo, monospace" font-size="12" fill="#4A505C">09-04</text><line x1="251.3" y1="246.0" x2="251.3" y2="252.0" stroke="#111215" stroke-width="1.5"/><text x="251.3" y="268.0" text-anchor="middle" font-family="SF Mono, Menlo, monospace" font-size="12" fill="#4A505C">09-28</text><line x1="448.6" y1="246.0" x2="448.6" y2="252.0" stroke="#111215" stroke-width="1.5"/><text x="448.6" y="268.0" text-anchor="middle" font-family="SF Mono, Menlo, monospace" font-size="12" fill="#4A505C">10-26</text><line x1="645.9" y1="246.0" x2="645.9" y2="252.0" stroke="#111215" stroke-width="1.5"/><text x="645.9" y="268.0" text-anchor="middle" font-family="SF Mono, Menlo, monospace" font-size="12" fill="#4A505C">11-16</text><line x1="830.0" y1="246.0" x2="830.0" y2="252.0" stroke="#111215" stroke-width="1.5"/><text x="830.0" y="268.0" text-anchor="middle" font-family="SF Mono, Menlo, monospace" font-size="12" fill="#4A505C">12-04</text>
+    </svg>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="phd"><span>B // 宽基 ETF 异常申赎雷达（60日样本外稳健 Z-score [Median+MAD]）</span><span class="mono">规模 10,168 亿元</span></div>
+    <div class="pbd">
+      <table>
+        <thead><tr><th>宽基 / 规模</th><th>-4σ ← 净赎回 | 净申购 → +4σ</th><th style="text-align:center;">稳健Z值</th><th style="text-align:right;">当日净额</th><th style="text-align:right;">近3日</th><th style="text-align:right;">持续性</th></tr></thead>
+        <tbody>
+        <tr>
+          <td class="td-idx"><strong>沪深300</strong><span class="sub-aum mono">4700亿</span></td>
+          <td class="td-bar">
+            <div class="bar-wrap"><div class="zero"></div><div class="bar" style="left:50%;width:50.0%;background:#FF4D00;"></div></div>
+          </td>
+          <td class="td-z"><span class="z-pill mono" style="background:#FF4D00;color:#FFF;">+4.33σ</span></td>
+          <td class="mono num pos">+154.5亿</td>
+          <td class="mono num pos">+159.8亿</td>
+          <td class="td-st">连入4日</td>
+        </tr>
+        
+        <tr>
+          <td class="td-idx"><strong>上证50</strong><span class="sub-aum mono">720亿</span></td>
+          <td class="td-bar">
+            <div class="bar-wrap"><div class="zero"></div><div class="bar" style="left:29.6%;width:20.4%;background:#707887;"></div></div>
+          </td>
+          <td class="td-z"><span class="z-pill mono" style="background:#E3E6EC;color:#111215;">-1.63σ</span></td>
+          <td class="mono num neg">-10.8亿</td>
+          <td class="mono num neg">-3.6亿</td>
+          <td class="td-st">连出1日</td>
+        </tr>
+        
+        <tr>
+          <td class="td-idx"><strong>中证500</strong><span class="sub-aum mono">938亿</span></td>
+          <td class="td-bar">
+            <div class="bar-wrap"><div class="zero"></div><div class="bar" style="left:50%;width:29.6%;background:#0047FF;"></div></div>
+          </td>
+          <td class="td-z"><span class="z-pill mono" style="background:#0047FF;color:#FFF;">+2.37σ</span></td>
+          <td class="mono num pos">+37.1亿</td>
+          <td class="mono num pos">+19.0亿</td>
+          <td class="td-st">连入1日</td>
+        </tr>
+        
+        <tr>
+          <td class="td-idx"><strong>中证1000</strong><span class="sub-aum mono">889亿</span></td>
+          <td class="td-bar">
+            <div class="bar-wrap"><div class="zero"></div><div class="bar" style="left:22.2%;width:27.8%;background:#111215;"></div></div>
+          </td>
+          <td class="td-z"><span class="z-pill mono" style="background:#111215;color:#FFF;">-2.22σ</span></td>
+          <td class="mono num neg">-24.9亿</td>
+          <td class="mono num neg">-0.1亿</td>
+          <td class="td-st">连出1日</td>
+        </tr>
+        
+        <tr>
+          <td class="td-idx"><strong>科创50</strong><span class="sub-aum mono">2303亿</span></td>
+          <td class="td-bar">
+            <div class="bar-wrap"><div class="zero"></div><div class="bar" style="left:50%;width:20.9%;background:#006B54;"></div></div>
+          </td>
+          <td class="td-z"><span class="z-pill mono" style="background:#E3E6EC;color:#111215;">+1.67σ</span></td>
+          <td class="mono num pos">+57.4亿</td>
+          <td class="mono num pos">+61.0亿</td>
+          <td class="td-st">连入2日</td>
+        </tr>
+        
+        <tr>
+          <td class="td-idx"><strong>中证A500</strong><span class="sub-aum mono">590亿</span></td>
+          <td class="td-bar">
+            <div class="bar-wrap"><div class="zero"></div><div class="bar" style="left:37.6%;width:12.4%;background:#707887;"></div></div>
+          </td>
+          <td class="td-z"><span class="z-pill mono" style="background:#E3E6EC;color:#111215;">-0.99σ</span></td>
+          <td class="mono num neg">-5.5亿</td>
+          <td class="mono num neg">-15.3亿</td>
+          <td class="td-st">连出1日</td>
+        </tr>
+        
+        <tr>
+          <td class="td-idx"><strong>双创50</strong><span class="sub-aum mono">28亿</span></td>
+          <td class="td-bar">
+            <div class="bar-wrap"><div class="zero"></div><div class="bar" style="left:42.0%;width:8.0%;background:#707887;"></div></div>
+          </td>
+          <td class="td-z"><span class="z-pill mono" style="background:#E3E6EC;color:#111215;">-0.64σ</span></td>
+          <td class="mono num pos">+0.1亿</td>
+          <td class="mono num pos">+0.1亿</td>
+          <td class="td-st">持平</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="phd"><span>C // 今日一页高清长图（手机长按保存 / 转发）</span><span class="mono">1242 × 1660 PNG</span></div>
+    <div class="pbd card-preview">
+      <div class="actions" style="margin-bottom:14px;">
+        <a class="btn" href="cards/2026-12-04.png" download="随墨录_市场温度计_2026-12-04.png">下载今日高清竖卡 (PNG)</a>
+        <a class="btn sec" href="latest_wide.png" target="_blank">查看横版宽屏图</a>
+        <a class="btn sec" href="data.json" target="_blank">JSON 数据接口</a>
+      </div>
+      <img src="cards/2026-12-04.png" alt="随墨录 A股市场温度计 2026-12-04" />
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="phd"><span>D // 历史日更档案（每日盘后 18:35 自动归档）</span><span class="mono">ARCHIVE</span></div>
+    <div class="pbd"><div class="arch-wrap"><a class="arch-chip mono" href="cards/2026-12-04.png" target="_blank">2026-12-04</a></div></div>
+  </div>
+
+  <div class="footer">
+    <div>数据源：全市场复权日线库（5,576只A股）· 上交所官方每日ETF份额 · 新浪日收盘价（含自动份额拆分防护）。<br/>免责声明：本页面仅作客观市场状态监测与白盒指标展示，不构成任何具体投资建议。</div>
+    <div class="mono" style="font-weight:900;color:#111215;">SUIMOLU // INKELSE</div>
+  </div>
+</div>
+</body>
+</html>
