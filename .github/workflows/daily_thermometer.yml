@@ -1,0 +1,80 @@
+name: Daily Market Thermometer (Cloud Auto-Publish)
+
+on:
+  schedule:
+    # 周一至周五 北京时间 18:35 (UTC 10:35) 自动云端运行，电脑合盖/关机完全不受影响
+    - cron: "35 10 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      force_push:
+        description: "即使日期未变也强制重推微信/邮件（用于测试）"
+        required: false
+        default: "false"
+        type: choice
+        options:
+          - "false"
+          - "true"
+
+permissions:
+  contents: write
+
+jobs:
+  update-and-publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Chinese CJK fonts for crisp Swiss PNG rendering
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-cjk fonts-dejavu-core
+          fc-cache -f
+
+      - name: Install Python dependencies & Playwright Chromium
+        run: |
+          python -m pip install --upgrade pip -q
+          pip install -q pandas numpy pyarrow requests akshare playwright
+          playwright install chromium
+
+      - name: Build latest thermometer data, PNG card & responsive web page
+        run: python cloud/run_cloud_daily.py --build-only
+
+      - name: Commit & push updated site and PNG card to GitHub Pages
+        run: |
+          git config user.name "Suimolu Cloud Bot"
+          git config user.email "suimolu-bot@users.noreply.github.com"
+          git add index.html latest_card.png latest_wide.png data.json .nojekyll cards/ cloud/
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(cloud): auto-update market thermometer"
+            git push origin main
+          else
+            echo "No site changes to commit"
+          fi
+
+      - name: Push mobile-ready card & caption to WeChat (PushPlus) and Gmail
+        env:
+          PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          EMAIL_TO: ${{ secrets.EMAIL_TO }}
+          FORCE_PUSH: ${{ github.event.inputs.force_push || 'false' }}
+        run: |
+          python cloud/run_cloud_daily.py --push-only
+          git config user.name "Suimolu Cloud Bot"
+          git config user.email "suimolu-bot@users.noreply.github.com"
+          git add cloud/last_published_date.txt || true
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(cloud): record published date"
+            git push origin main
+          fi
