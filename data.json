@@ -1,6 +1,6 @@
 {
-  "schema_version": "1.0",
-  "generated_at": "2026-12-06 21:22:31",
+  "schema_version": "1.1-cloud",
+  "generated_at": "2026-12-07 09:41:35 CST",
   "as_of_date": "2026-12-04",
   "as_of_raw": "20261204",
   "breadth": {
@@ -17,33 +17,17 @@
     "pct_ma250_rank_2y": 2.3,
     "regime": {
       "zone": "冰点极冷区",
-      "code": "FREEZE",
-      "signal": "情绪极度超卖，警惕地板割肉；等待右侧放量或宽基资金连续 3 日承接"
+      "code": "FREEZE"
     }
   },
   "etf_flow": {
-    "scope": "上交所 7 大宽基 13 只旗舰 ETF（官方份额 × 未复权收盘价，60日样本外稳健 Z-score [Median+MAD]）",
+    "scope": "上交所 7 大宽基 13 只旗舰 ETF（60日样本外稳健 Z-score [Median+MAD]）",
     "total_aum_yi": 10167.9,
     "total_flow_1d_yi": 207.97,
     "total_flow_3d_yi": 220.94,
     "total_flow_5d_yi": 119.66,
     "total_z_score": 2.21,
-    "total_std_z_score": 0.68,
-    "total_pct_rank_60d": 80.0,
     "total_streak_days": 2,
-    "top_z_index": {
-      "index_name": "沪深300",
-      "flow_1d_yi": 154.53,
-      "flow_3d_yi": 159.85,
-      "flow_5d_yi": 83.2,
-      "aum_yi": 4700.1,
-      "z_score": 4.33,
-      "std_z_score": 1.39,
-      "pct_rank_60d": 88.3,
-      "streak_days": 4,
-      "tag": "SURGE_3S",
-      "n_etf": 3
-    },
     "by_index": [
       {
         "index_name": "沪深300",
@@ -55,7 +39,6 @@
         "std_z_score": 1.39,
         "pct_rank_60d": 88.3,
         "streak_days": 4,
-        "tag": "SURGE_3S",
         "n_etf": 3
       },
       {
@@ -68,7 +51,6 @@
         "std_z_score": -0.61,
         "pct_rank_60d": 1.7,
         "streak_days": -1,
-        "tag": "NORMAL",
         "n_etf": 1
       },
       {
@@ -81,7 +63,6 @@
         "std_z_score": 0.98,
         "pct_rank_60d": 85.0,
         "streak_days": 1,
-        "tag": "SURGE_2S",
         "n_etf": 1
       },
       {
@@ -94,7 +75,6 @@
         "std_z_score": -1.22,
         "pct_rank_60d": 3.3,
         "streak_days": -1,
-        "tag": "DUMP_2S",
         "n_etf": 2
       },
       {
@@ -107,7 +87,6 @@
         "std_z_score": 1.31,
         "pct_rank_60d": 90.0,
         "streak_days": 2,
-        "tag": "NORMAL",
         "n_etf": 2
       },
       {
@@ -120,7 +99,6 @@
         "std_z_score": -0.8,
         "pct_rank_60d": 15.0,
         "streak_days": -1,
-        "tag": "NORMAL",
         "n_etf": 2
       },
       {
@@ -133,61 +111,16 @@
         "std_z_score": -0.39,
         "pct_rank_60d": 28.3,
         "streak_days": 0,
-        "tag": "NORMAL",
         "n_etf": 2
       }
     ],
     "szse_snapshot": {
-      "days_accumulated": 1,
-      "latest_date": "2026-12-04",
-      "z_score_ready": false,
-      "items": [
-        {
-          "code": "159915",
-          "name": "创业板ETF易方达",
-          "index_name": "创业板",
-          "aum_yi": 1451.4,
-          "flow_1d_yi": null
-        },
-        {
-          "code": "159949",
-          "name": "创业板50ETF华安",
-          "index_name": "创业板",
-          "aum_yi": 283.9,
-          "flow_1d_yi": null
-        },
-        {
-          "code": "159919",
-          "name": "沪深300ETF嘉实",
-          "index_name": "沪深300(深)",
-          "aum_yi": 919.5,
-          "flow_1d_yi": null
-        },
-        {
-          "code": "159845",
-          "name": "中证1000ETF华夏",
-          "index_name": "中证1000(深)",
-          "aum_yi": 74.9,
-          "flow_1d_yi": null
-        },
-        {
-          "code": "159338",
-          "name": "A500ETF国泰",
-          "index_name": "中证A500(深)",
-          "aum_yi": 260.8,
-          "flow_1d_yi": null
-        }
-      ]
+      "days_accumulated": 1
     },
     "split_events_guarded": []
   },
   "verdict": {
     "headline": "冰点极冷 × 沪深300逆势脉冲",
-    "action": "全市场 MA60 宽度仅 13.78%（冰点极冷区，警惕地板恐慌割肉）；同日 沪深300 触发 3σ 级异常净申购，但中证1000同步净流出（结构撕裂）。须盯紧未来 2–3 日资金是否持续净流入，排除单日做市/套利脉冲。",
-    "anomaly_count_2s": 3,
-    "pos_3s_indices": [
-      "沪深300"
-    ],
-    "neg_3s_indices": []
+    "action": "全市场 MA60 宽度仅 13.78%（冰点极冷区，警惕地板恐慌割肉）；同日 沪深300 触发 3σ 级异常净申购，但中证1000同步净流出（结构撕裂）。须盯紧未来 2–3 日资金是否持续净流入，排除单日做市/套利脉冲。"
   }
 }
