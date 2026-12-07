@@ -146,13 +146,19 @@ def update_a_share_breadth() -> Tuple[pd.DataFrame, List[str]]:
             quotes.update(fut.result())
 
     print(f"[A-SHARE] 腾讯批量行情拉取成功：{len(quotes)}/{len(symbols)} 只")
+    now_bj = datetime.now(BJ_TZ)
+    today_bj_str = now_bj.strftime("%Y%m%d")
+    market_closed_today = (now_bj.hour > 15) or (now_bj.hour == 15 and now_bj.minute >= 5)
+
     if len(quotes) >= 4000:
         date_counts = Counter(v[0] for v in quotes.values())
         top_date, top_cnt = date_counts.most_common(1)[0]
         last_mat_date = str(piv.index.max())
-        print(f"[A-SHARE] 行情主日期={top_date} ({top_cnt}只) | 矩阵最新日期={last_mat_date}")
+        print(f"[A-SHARE] 行情主日期={top_date} ({top_cnt}只) | 矩阵最新日期={last_mat_date} | 收盘状态={market_closed_today}")
 
-        if top_date > last_mat_date and top_cnt >= 4000:
+        if top_date == today_bj_str and not market_closed_today:
+            print(f"[A-SHARE] 当前为北京时间 {now_bj.strftime('%H:%M')}（15:05 收盘前），拒绝写入盘中临时价，保持上一收盘日 {last_mat_date}")
+        elif top_date > last_mat_date and top_cnt >= 4000:
             new_row = {}
             up_cnt = 0
             valid_up = 0
